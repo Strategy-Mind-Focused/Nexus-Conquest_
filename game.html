@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚔️ Nexus Conquest</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif;
+            background: #1a1a2e;
+            color: white;
+        }
+        .container { max-width: 100%; padding: 10px; }
+        h1 { 
+            text-align: center;
+            color: #e94560;
+            margin: 20px 0;
+        }
+        .info {
+            text-align: center;
+            background: rgba(233, 69, 96, 0.2);
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .map {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+        }
+        .tile {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #7cb342 0%, #558b2f 100%);
+            border: 3px solid #0f3460;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tile:active { transform: scale(0.95); background: #e94560; }
+        .tile.water { background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%); }
+        .tile.mountain { background: linear-gradient(135deg, #757575 0%, #424242 100%); }
+        .stats {
+            background: rgba(15, 52, 96, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        button {
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #e94560;
+            color: white;
+            transition: all 0.2s;
+            width: 100%;
+        }
+        button:active {
+            background: #c41c3b;
+            transform: scale(0.98);
+        }
+        button.green {
+            background: #00e676;
+        }
+        button.green:active {
+            background: #00b74f;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚔️ NEXUS CONQUEST</h1>
+        
+        <div class="info">
+            <p><strong>Objective:</strong> <span id="objective">Capture 3 territories</span></p>
+            <p><strong>Turn:</strong> <span id="turn">1</span> | <strong>Score:</strong> <span id="score">0</span></p>
+        </div>
+
+        <div class="map" id="map"></div>
+
+        <div class="stats">
+            <p>🟢 <strong>You:</strong> Gold: <span id="playerGold">500</span> | Territories: <span id="playerTerr">0</span></p>
+            <p>🔴 <strong>AI:</strong> Gold: <span id="aiGold">500</span> | Territories: <span id="aiTerr">0</span></p>
+        </div>
+
+        <div class="buttons">
+            <button onclick="playerAction('build')">🏗️ Build Unit (100 Gold)</button>
+            <button onclick="playerAction('attack')">⚔️ Attack Territory</button>
+            <button onclick="playerAction('research')">📚 Research Tech (200 Gold)</button>
+            <button class="green" onclick="playerAction('endTurn')">✅ End Turn</button>
+        </div>
+    </div>
+
+    <script>
+        let gameState = {
+            turn: 1,
+            playerGold: 500,
+            aiGold: 500,
+            playerTerr: 0,
+            aiTerr: 0,
+            playerScore: 0,
+            territories: []
+        };
+
+        function initMap() {
+            const map = document.getElementById('map');
+            map.innerHTML = '';
+            gameState.territories = [];
+            
+            for (let i = 0; i < 36; i++) {
+                const terrains = ['plains', 'water', 'mountain'];
+                const terrain = terrains[Math.floor(Math.random() * terrains.length)];
+                
+                const tile = document.createElement('div');
+                tile.className = `tile ${terrain}`;
+                tile.textContent = Math.floor(Math.random() * 20);
+                tile.onclick = () => alert(`Territory: ${terrain}\nDefense: ${tile.textContent}`);
+                
+                map.appendChild(tile);
+                gameState.territories.push({ terrain, defense: parseInt(tile.textContent) });
+            }
+        }
+
+        function playerAction(action) {
+            if (action === 'build') {
+                if (gameState.playerGold >= 100) {
+                    gameState.playerGold -= 100;
+                    gameState.playerScore += 10;
+                    alert('✅ Unit built! -100 gold');
+                } else {
+                    alert('❌ Not enough gold!');
+                }
+            } else if (action === 'attack') {
+                if (gameState.playerGold >= 50) {
+                    gameState.playerGold -= 50;
+                    gameState.playerTerr += 1;
+                    gameState.playerScore += 50;
+                    alert('✅ Territory captured!');
+                    if (gameState.playerTerr >= 3) {
+                        alert('🏆 YOU WIN! Captured 3 territories!');
+                    }
+                } else {
+                    alert('❌ Not enough gold!');
+                }
+            } else if (action === 'research') {
+                if (gameState.playerGold >= 200) {
+                    gameState.playerGold -= 200;
+                    gameState.playerScore += 25;
+                    alert('✅ Technology researched! -200 gold');
+                } else {
+                    alert('❌ Not enough gold!');
+                }
+            } else if (action === 'endTurn') {
+                gameState.turn += 1;
+                gameState.playerGold += 50;
+                gameState.aiGold += 50;
+                alert('🤖 AI playing...');
+            }
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('turn').textContent = gameState.turn;
+            document.getElementById('score').textContent = gameState.playerScore;
+            document.getElementById('playerGold').textContent = gameState.playerGold;
+            document.getElementById('aiGold').textContent = gameState.aiGold;
+            document.getElementById('playerTerr').textContent = gameState.playerTerr;
+            document.getElementById('aiTerr').textContent = gameState.aiTerr;
+        }
+
+        // Initialize game
+        initMap();
+        updateUI();
+    </script>
+</body>
+</html>
